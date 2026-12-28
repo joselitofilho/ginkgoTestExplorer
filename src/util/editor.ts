@@ -2,6 +2,7 @@
 
 import * as vscode from 'vscode';
 import { GinkgoNode } from '../ginkgoNode';
+import { byteOffsetToUtf16Offset } from './offsets';
 
 const symbolHighlightDecorationType = vscode.window.createTextEditorDecorationType({
     light: {
@@ -32,7 +33,9 @@ export function setSelectionToNodeStart(editor: vscode.TextEditor, node: GinkgoN
 }
 
 export function rangeFromNode(document: vscode.TextDocument, node: GinkgoNode): vscode.Range {
-    const start = document.positionAt(node.start);
-    const end = document.positionAt(node.end);
+    // ginkgo outline reports UTF-8 byte offsets; positionAt() expects UTF-16 offsets.
+    const text = document.getText();
+    const start = document.positionAt(byteOffsetToUtf16Offset(text, node.start));
+    const end = document.positionAt(byteOffsetToUtf16Offset(text, node.end));
     return new vscode.Range(start, end);
 }
